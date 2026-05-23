@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""bolum.json → ön/arka yüzlü Paydos soru kartları HTML."""
+"""bolum.json → ön/arka yüzlü Paydos soru kartları HTML (bölüm çok sayfaya bölünebilir)."""
 
 from __future__ import annotations
 
 import html
 import json
+import math
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MESLEKLER = ROOT / "program" / "meslekler"
+
+# Kart başına üst sınır — taşarsa otomatik yeni sayfa
+MAX_QUESTIONS_PER_CARD = 3
+MAX_CHARS_PER_CARD = 340
+LONG_QUESTION_CHARS = 100
+MAX_RAPID_PER_CARD = 3
 
 SUN_SVG = """<svg width="{size}" height="{size}" viewBox="0 0 100 100" aria-hidden="true">
   <defs><clipPath id="{cid}"><rect width="100" height="68"/></clipPath></defs>
@@ -35,6 +42,107 @@ def sun(cid: str, size: int, fill: str, sw: int = 7) -> str:
     return SUN_SVG.format(size=size, cid=cid, fill=fill, sw=sw)
 
 
+def chunk_list(items: list, size: int) -> list[list]:
+    return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+def split_questions(questions: list[str]) -> list[list[str]]:
+    if not questions:
+        return []
+
+    chunks: list[list[str]] = []
+    current: list[str] = []
+    current_chars = 0
+
+    for q in questions:
+        q_len = len(q)
+        long_q = q_len > LONG_QUESTION_CHARS
+
+        overflow = False
+        if current:
+            if len(current) >= MAX_QUESTIONS_PER_CARD:
+                overflow = True
+            elif current_chars + q_len > MAX_CHARS_PER_CARD:
+                overflow = True
+            elif long_q and len(current) >= 2:
+                overflow = True
+            elif long_q and current_chars > 180:
+                overflow = True
+
+        if overflow:
+            chunks.append(current)
+            current = [q]
+            current_chars = q_len
+        else:
+            current.append(q)
+            current_chars += q_len
+
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+def expand_bolumler(bolumler: list[dict]) -> list[dict]:
+    """Her bölümü taşmayacak fiziksel kart sayfalarına böler."""
+    pages: list[dict] = []
+    card_index = 0
+
+    for bolum in bolumler:
+        base = {
+            "section_id": bolum["id"],
+            "baslik": bolum["baslik"],
+            "sure": bolum.get("sure", ""),
+            "ipucu": bolum.get("ipucu", ""),
+            "ekIpucu": bolum.get("ekIpucu", ""),
+            "tip": bolum.get("tip"),
+        }
+
+        if bolum.get("tip") == "rapid" and bolum.get("rapid"):
+            chunks = chunk_list(bolum["rapid"], MAX_RAPID_PER_CARD)
+        elif bolum.get("sorular"):
+            chunks = split_questions(bolum["sorular"])
+        else:
+            chunks = [[]]
+
+        total = len(chunks)
+        q_offset = 0
+
+        for part_idx, chunk in enumerate(chunks):
+            card_index += 1
+            part = part_idx + 1
+            page = {
+                **base,
+                "card_index": card_index,
+                "part": part,
+                "parts": total,
+                "is_continued": part > 1,
+                "is_last_part": part == total,
+                "show_tip": part == total,
+                "show_sure": part == 1,
+            }
+
+            if bolum.get("tip") == "rapid":
+                page["rapid"] = chunk
+                page["q_start"] = 0
+            else:
+                page["sorular"] = chunk
+                page["q_start"] = q_offset
+                q_offset += len(chunk)
+
+            pages.append(page)
+
+    return pages
+
+
+def title_for_page(page: dict) -> str:
+    title = page["baslik"]
+    if page["parts"] > 1:
+        title += f" ({page['part']}/{page['parts']})"
+    elif page["is_continued"]:
+        title += " (devam)"
+    return title
+
+
 def rapid_lines(rapid: list[list[str]]) -> str:
     parts = []
     for pair in rapid:
@@ -50,47 +158,71 @@ def rapid_lines(rapid: list[list[str]]) -> str:
     return "<br>\n      ".join(parts)
 
 
-def render_front(b: dict, data: dict, uid: str) -> str:
-    bid = b["id"]
+def card_classes(page: dict) -> str:
+    classes = ["card"]
+    n_q = len(page.get("sorular") or [])
+    n_r = len(page.get("rapid") or [])
+    if n_q >= 4 or n_r >= 4:
+        classes.append("card-dense")
+    elif n_q >= 3 or n_r >= 3:
+        classes.append("card-medium")
+    if page["is_continued"]:
+        classes.append("card-continued")
+    return " ".join(classes)
+
+
+def render_front(page: dict, data: dict, uid: str) -> str:
+    sid = page["section_id"]
     tag = f"Bölüm {data['bolumNo']}"
-    tip = b.get("ipucu", "")
-    if b.get("ekIpucu"):
-        tip += f" Araya gir: “{b['ekIpucu']}”"
+    title = title_for_page(page)
+    num_label = f"{sid}" if page["parts"] == 1 else f"{sid}·{page['part']}"
+
+    tip_html = ""
+    if page["show_tip"]:
+        tip = page.get("ipucu", "")
+        if page.get("ekIpucu"):
+            tip += f" Araya gir: “{page['ekIpucu']}”"
+        if tip:
+            tip_html = f'    <div class="tip"><b>İpucu —</b> {esc(tip)}</div>'
+
+    sure_html = ""
+    if page["show_sure"] and page.get("sure"):
+        sure_html = f'        <div class="time-pill">{esc(page["sure"])}</div>\n'
+    else:
+        sure_html = '        <div class="time-pill time-pill-ghost">devam</div>\n'
 
     body = ""
-    if b.get("tip") == "rapid" and b.get("rapid"):
-        body = f'    <div class="rapid">\n      {rapid_lines(b["rapid"])}\n    </div>'
+    if page.get("tip") == "rapid" and page.get("rapid"):
+        body = f'    <div class="rapid">\n      {rapid_lines(page["rapid"])}\n    </div>'
     else:
         qs = "".join(
-            f'      <div class="q"><span class="qn">{i}</span>'
+            f'      <div class="q"><span class="qn">{page["q_start"] + i}</span>'
             f'<span class="qt">{esc(q)}</span></div>\n'
-            for i, q in enumerate(b.get("sorular", []), 1)
+            for i, q in enumerate(page.get("sorular", []), 1)
         )
         body = f'    <div class="q-list">\n{qs}    </div>'
 
-    tip_html = ""
-    if tip:
-        tip_html = f'    <div class="tip"><b>İpucu —</b> {esc(tip)}</div>'
-
-    return f"""  <div class="sheet-row no-screen">
-    <div class="card card-front" data-card="{bid}">
-      <div class="card-num">{bid}</div>
+    return f"""  <div class="sheet-row">
+    <div class="{card_classes(page)} card-front" data-card="{esc(num_label)}">
+      <div class="card-num">{esc(num_label)}</div>
       <div class="card-top">
         <div class="lockup">PAYD<span class="sun">{sun(uid+'f', 20, '#b14a26', 8)}</span>S<span class="tagm">{esc(tag)}</span></div>
-        <div class="time-pill">{esc(b.get('sure', ''))}</div>
-      </div>
-      <div class="seg-name"><span class="seg-i">{bid}</span>{esc(b['baslik'])}</div>
+{sure_html}      </div>
+      <div class="seg-name"><span class="seg-i">{esc(sid)}</span>{esc(title)}</div>
 {body}
 {tip_html}
     </div>
   </div>"""
 
 
-def render_back(b: dict, data: dict, uid: str) -> str:
-    bid = b["id"]
-    return f"""  <div class="sheet-row no-screen">
-    <div class="card card-back" data-card="{bid}">
-      <div class="card-num back-num">{bid}</div>
+def render_back(page: dict, data: dict, uid: str) -> str:
+    sid = page["section_id"]
+    num_label = f"{sid}" if page["parts"] == 1 else f"{sid}·{page['part']}"
+    seg = title_for_page(page)
+
+    return f"""  <div class="sheet-row">
+    <div class="card card-back" data-card="{esc(num_label)}">
+      <div class="card-num back-num">{esc(num_label)}</div>
       <div class="back-inner">
         <div class="back-wordmark">
           <span class="lt">PAYD</span>
@@ -99,57 +231,58 @@ def render_back(b: dict, data: dict, uid: str) -> str:
         </div>
         <div class="back-tag">Meslekler · Sohbet · Podcast</div>
         <div class="back-meta">
-          <span class="back-bolum">Bölüm {data['bolumNo']}</span>
+          <span class="back-bolum">Bölüm {data['bolumNo']} · Kart {page['card_index']}</span>
           <span class="back-meslek">{esc(data['meslek'])}</span>
-          <span class="back-seg">{esc(b['baslik'])}</span>
+          <span class="back-seg">{esc(seg)}</span>
         </div>
       </div>
     </div>
   </div>"""
 
 
-def render_preview_pair(b: dict, data: dict, uid: str) -> str:
-    """Ekranda ön + arka yan yana."""
-    bid = b["id"]
-    front_inner = render_front(b, data, uid).strip()
-    # strip sheet-row wrapper from front for preview embed
-    front_card = front_inner.replace('<div class="sheet-row no-screen">\n    ', "").rstrip()
+def render_preview_pair(page: dict, data: dict, uid: str) -> str:
+    label = page["section_id"]
+    if page["parts"] > 1:
+        label += f" ({page['part']}/{page['parts']})"
+
+    front = render_front(page, data, uid).strip()
+    front_card = front.replace("<div class=\"sheet-row\">\n    ", "", 1)
     if front_card.endswith("\n  </div>"):
         front_card = front_card[: -len("\n  </div>")]
 
-    back_inner = render_back(b, data, uid).strip()
-    back_card = back_inner.replace('<div class="sheet-row no-screen">\n    ', "").rstrip()
+    back = render_back(page, data, uid).strip()
+    back_card = back.replace("<div class=\"sheet-row\">\n    ", "", 1)
     if back_card.endswith("\n  </div>"):
         back_card = back_card[: -len("\n  </div>")]
 
     return f"""  <div class="preview-pair no-print">
-    <div class="pair-label">Kart {bid} — arka / ön</div>
+    <div class="pair-label">Kart {esc(label)} — arka / ön <span class="size-hint">(A5 · 210×148 mm)</span></div>
     <div class="pair-cards">
-      {back_card}
-      {front_card}
+      <div class="card-wrap">{back_card}</div>
+      <div class="card-wrap">{front_card}</div>
     </div>
   </div>"""
 
 
 def build_html(data: dict, out: Path) -> None:
-    slug = data["slug"]
     title = f"Paydos — {data['meslek']} — Soru Kartları"
     bolumler = data.get("bolumler", [])
-    n = len(bolumler)
+    pages = expand_bolumler(bolumler)
+    n = len(pages)
+    n_sections = len(bolumler)
 
-    previews = "\n".join(render_preview_pair(b, data, f"c{b['id']}") for b in bolumler)
+    previews = "\n".join(render_preview_pair(p, data, f"c{p['card_index']:02d}") for p in pages)
 
-    # Baskı: her çift kart için arka sayfa + ön sayfa yan yana (çift taraflı hizalı)
     print_sheets: list[str] = []
     sheet_count = 0
     for i in range(0, n, 2):
-        chunk = bolumler[i : i + 2]
+        chunk = pages[i : i + 2]
         row_b = '<div class="sheet a4-sheet backs-sheet">\n'
         row_f = '<div class="sheet a4-sheet fronts-sheet">\n'
-        for b in chunk:
-            uid = f"p{b['id']}"
-            row_b += render_back(b, data, uid) + "\n"
-            row_f += render_front(b, data, uid) + "\n"
+        for p in chunk:
+            uid = f"p{p['card_index']:02d}"
+            row_b += render_back(p, data, uid) + "\n"
+            row_f += render_front(p, data, uid) + "\n"
         row_b += "</div>\n"
         row_f += "</div>\n"
         print_sheets.append(row_b)
@@ -157,7 +290,7 @@ def build_html(data: dict, out: Path) -> None:
         sheet_count += 2
 
     print_deck = "\n".join(print_sheets)
-    sheet_pairs = sheet_count // 2
+    sheet_pairs = math.ceil(n / 2)
 
     content = f"""<!doctype html>
 <html lang="tr">
@@ -178,7 +311,12 @@ def build_html(data: dict, out: Path) -> None:
     --line:#cbb98f;
     --dark:#241a0d;
     --dark-2:#1b150d;
+    --card-w:210mm;
+    --card-h:148mm;
+    --preview-scale:0.5;
   }}
+  @media (min-width:1100px){{:root{{--preview-scale:0.54;}}}}
+  @media (max-width:720px){{:root{{--preview-scale:0.38;}}}}
   *{{box-sizing:border-box;margin:0;padding:0;}}
   html,body{{background:var(--dark-2);color:var(--ink);
     font-family:'Schibsted Grotesk',sans-serif;-webkit-font-smoothing:antialiased;}}
@@ -212,20 +350,31 @@ def build_html(data: dict, out: Path) -> None:
   .guide li{{margin:.35em 0;}}
   .guide b{{color:var(--paper);}}
 
-  .preview-pair{{margin-bottom:28px;}}
-  .pair-label{{color:#9b8a6c;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;margin-bottom:10px;}}
-  .pair-cards{{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}}
-  @media (max-width:900px){{.pair-cards{{grid-template-columns:1fr;}}}}
-
-  /* —— Kart boyutu (A5 yatay) —— */
-  .card{{
-    width:210mm;height:148mm;position:relative;overflow:hidden;
-    display:flex;flex-direction:column;
-    box-shadow:0 14px 36px rgba(0,0,0,.4);
+  .preview-pair{{margin-bottom:36px;}}
+  .pair-label{{color:#9b8a6c;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;margin-bottom:12px;text-align:center;}}
+  .pair-label .size-hint{{text-transform:none;letter-spacing:.04em;font-weight:500;color:#7a6b4f;}}
+  .pair-cards{{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px;
   }}
-  .preview-pair .card{{width:100%;height:auto;min-height:280px;max-width:520px;aspect-ratio:210/148;}}
+  /* Önizleme: gerçek kart ölçüsü, ekrana sığdırmak için ölçeklenir */
+  .card-wrap{{
+    width:calc(var(--card-w) * var(--preview-scale));
+    height:calc(var(--card-h) * var(--preview-scale));
+    flex:0 0 auto;overflow:hidden;position:relative;
+  }}
+  .card-wrap .card{{
+    transform:scale(var(--preview-scale));
+    transform-origin:top left;
+  }}
 
-  /* ÖN — krem */
+  .card{{
+    width:var(--card-w);height:var(--card-h);
+    position:relative;overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 18px 40px rgba(0,0,0,.45);
+    flex-shrink:0;
+  }}
+
   .card-front{{
     background:var(--paper);color:var(--ink);
     padding:14mm 15mm 12mm;border:1px solid var(--line);
@@ -233,31 +382,45 @@ def build_html(data: dict, out: Path) -> None:
   .card-front::before{{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
     background:linear-gradient(180deg,transparent,rgba(224,138,44,.10));pointer-events:none;}}
   .card-num{{position:absolute;right:9mm;top:2mm;font-family:'Fraunces';
-    font-weight:900;font-size:150px;line-height:1;color:rgba(177,74,38,.10);pointer-events:none;}}
+    font-weight:900;font-size:150px;line-height:1;color:rgba(177,74,38,.10);pointer-events:none;user-select:none;}}
   .card-top{{display:flex;align-items:center;justify-content:space-between;
-    padding-bottom:6mm;border-bottom:1.5px solid var(--line);position:relative;z-index:2;}}
-  .lockup{{display:flex;align-items:center;gap:.06em;font-family:'Fraunces';font-weight:900;font-size:21px;}}
+    padding-bottom:6mm;border-bottom:1.5px solid var(--line);position:relative;z-index:2;flex-shrink:0;}}
+  .lockup{{display:flex;align-items:center;gap:.06em;font-family:'Fraunces';font-weight:900;font-size:21px;color:var(--ink);}}
   .lockup .tagm{{font-family:'Schibsted Grotesk';font-weight:600;font-size:9px;
     letter-spacing:.26em;color:var(--terra);margin-left:10px;border-left:1.5px solid var(--line);
     padding-left:10px;text-transform:uppercase;}}
-  .time-pill{{font-weight:700;font-size:12px;color:#fff;background:var(--sage);
-    border-radius:999px;padding:6px 14px;}}
-  .seg-name{{font-family:'Fraunces';font-weight:600;font-size:clamp(22px,2.8vw,30px);
-    margin:7mm 0 5mm;color:var(--terra);position:relative;z-index:2;}}
+  .time-pill{{font-family:'Schibsted Grotesk';font-weight:700;font-size:12px;color:#fff;background:var(--sage);
+    border-radius:999px;padding:6px 14px;letter-spacing:.03em;flex-shrink:0;}}
+  .time-pill-ghost{{background:transparent;color:#8a7a5c;border:1px dashed var(--line);font-size:11px;}}
+  .seg-name{{
+    font-family:'Fraunces';font-weight:600;font-size:28px;
+    margin:7mm 0 5mm;color:var(--terra);position:relative;z-index:2;flex-shrink:0;
+    letter-spacing:-.01em;line-height:1.15;
+  }}
+  .card-continued .seg-name{{font-size:24px;}}
   .seg-name .seg-i{{color:var(--ink);font-weight:900;margin-right:.35em;}}
-  .q-list{{position:relative;z-index:2;display:flex;flex-direction:column;gap:3.4mm;}}
+  .q-list{{
+    position:relative;z-index:2;display:flex;flex-direction:column;gap:3.2mm;
+    flex:1;min-height:0;overflow:hidden;
+  }}
   .q{{display:flex;gap:11px;align-items:flex-start;}}
   .q .qn{{flex:none;width:23px;height:23px;border-radius:50%;background:var(--amber);
     color:#241a0d;font-family:'Fraunces';font-weight:900;font-size:13px;
     display:flex;align-items:center;justify-content:center;margin-top:1px;}}
-  .q .qt{{font-size:clamp(13px,1.6vw,16.5px);line-height:1.4;font-weight:500;}}
-  .rapid{{position:relative;z-index:2;font-size:clamp(14px,1.8vw,18px);line-height:1.95;font-weight:600;}}
+  .q .qt{{font-size:16.5px;line-height:1.4;font-weight:500;}}
+  .card-medium .q .qt{{font-size:15.5px;line-height:1.38;}}
+  .card-dense .q .qt{{font-size:14.5px;line-height:1.35;}}
+  .card-dense .q-list{{gap:2.6mm;}}
+  .rapid{{position:relative;z-index:2;font-size:18px;line-height:1.9;font-weight:600;flex:1;min-height:0;overflow:hidden;}}
+  .card-medium .rapid{{font-size:17px;}}
+  .card-dense .rapid{{font-size:16px;line-height:1.8;}}
   .rapid .vs{{color:var(--terra);font-weight:700;margin:0 .35em;}}
-  .tip{{margin-top:auto;position:relative;z-index:2;font-size:12.5px;line-height:1.45;
-    color:#6b5c3c;font-style:italic;border-top:1.5px dashed var(--line);padding-top:4mm;}}
+  .tip{{
+    margin-top:auto;position:relative;z-index:2;font-size:12.5px;line-height:1.45;
+    color:#6b5c3c;font-style:italic;border-top:1.5px dashed var(--line);padding-top:4mm;flex-shrink:0;
+  }}
   .tip b{{font-style:normal;color:var(--terra);font-weight:700;}}
 
-  /* ARKA — koyu logo */
   .card-back{{
     background:radial-gradient(120% 120% at 50% 0%, #3a2c19 0%, var(--dark) 65%);
     border:1px solid #4a3a22;color:var(--paper);
@@ -272,35 +435,42 @@ def build_html(data: dict, out: Path) -> None:
   }}
   .back-wordmark{{
     display:flex;align-items:center;justify-content:center;gap:.02em;
-    font-family:'Fraunces';font-weight:900;font-size:clamp(42px,8vw,56px);line-height:1;
-    color:var(--paper);
+    font-family:'Fraunces';font-weight:900;font-size:52px;line-height:1;color:var(--paper);
   }}
   .back-tag{{
     margin-top:18px;font-weight:500;letter-spacing:.42em;text-transform:uppercase;
     font-size:11px;color:var(--amber);padding-left:.42em;
   }}
   .back-meta{{
-    margin-top:auto;padding-top:14mm;display:flex;flex-direction:column;gap:6px;
+    margin-top:auto;padding-top:12mm;display:flex;flex-direction:column;gap:6px;
     font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9b8a6c;
   }}
   .back-meslek{{color:var(--paper);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:none;}}
-  .back-seg{{color:#c9b78f;font-size:11px;text-transform:none;font-style:italic;}}
+  .back-seg{{color:#c9b78f;font-size:11px;text-transform:none;font-style:italic;max-width:90%;}}
 
-  /* Baskı düzeni */
   .print-zone{{display:none;}}
+  .deck-print{{display:block;}}
   .sheet{{width:210mm;margin:0 auto;}}
-  .sheet-row{{height:148.5mm;overflow:hidden;}}
-  .sheet-row .card{{width:210mm;height:148.5mm;box-shadow:none;border-radius:0;}}
+  .sheet-row{{
+    width:var(--card-w);height:var(--card-h);
+    overflow:hidden;page-break-inside:avoid;
+  }}
+  .sheet-row .card{{
+    width:var(--card-w);height:var(--card-h);
+    box-shadow:none;border-radius:0;transform:none;
+  }}
+  .sheet-row + .sheet-row .card-front{{border-top:1px dashed #d8c79d;}}
 
   @media print{{
     @page{{size:A4 portrait;margin:0;}}
     html,body{{background:#fff;}}
     .stage,.preview-pair,.no-print{{display:none !important;}}
     .print-zone{{display:block !important;}}
+    .card-wrap{{width:auto;height:auto;overflow:visible;}}
+    .card-wrap .card{{transform:none;}}
     .sheet{{page-break-after:always;}}
     .sheet:last-child{{page-break-after:auto;}}
     .card{{box-shadow:none;}}
-    .sheet-row .card-front{{border-bottom:1px dashed #d8c79d;}}
     body.print-fronts-only .backs-sheet{{display:none !important;}}
     body.print-backs-only .fronts-sheet{{display:none !important;}}
   }}
@@ -311,7 +481,7 @@ def build_html(data: dict, out: Path) -> None:
 <div class="stage no-print">
   <div class="hero">
     <h1>{esc(data['meslek'])}</h1>
-    <p>Paydos #{data['bolumNo']} — {n} soru kartı (ön: sorular · arka: logo). Aşağıda önizleme; baskı için butonları kullan.</p>
+    <p>Paydos #{data['bolumNo']} — {n_sections} bölüm, <b>{n} kart</b> (A5 yatay · 210×148 mm). Önizleme ekrana sığsın diye küçültülür; <b>baskı/PDF gerçek kart boyutundadır</b>.</p>
     <div class="meta">{esc(data.get('videoBaslik', ''))}</div>
   </div>
 
@@ -324,10 +494,10 @@ def build_html(data: dict, out: Path) -> None:
   <div class="guide">
     <h2>Matbaaya / yazıcıya gönderirken</h2>
     <ol>
-      <li>Bu <b>tek HTML dosyasını</b> olduğu gibi paylaş — internet bağlantısı gerekir (Google Fonts).</li>
-      <li><b>Çift taraflı:</b> {sheet_pairs} kart çifti = {sheet_count} sayfa (arka ve ön dönüşümlü). Yazıcıda <b>uzun kenardan çevir</b>, kenar boşluğu <b>Yok</b>, arka plan grafikleri <b>Açık</b>.</li>
-      <li>Her A4 sayfada <b>2 kart</b> (üst + alt). Kesim: yatay ortadan katla — her yarım A5 kart.</li>
-      <li>Sadece ön veya sadece arka basılacaksa ilgili butonu kullan.</li>
+      <li>Bu <b>tek HTML dosyasını</b> paylaş — internet gerekir (Google Fonts).</li>
+      <li><b>{n} kart</b> = {sheet_pairs} A4 sayfa çifti (arka/ön dönüşümlü). <b>Uzun kenardan çevir</b>, kenar boşluğu <b>Yok</b>, arka plan <b>Açık</b>.</li>
+      <li>Her A4&apos;te <b>2 kart</b> (üst + alt, her biri 210×148 mm); yatay ortadan kes.</li>
+      <li>Bir bölüm birden fazla karttaysa başlıkta <b>(1/2)</b> yazar — sırayla kullan.</li>
     </ol>
   </div>
 
@@ -382,7 +552,7 @@ def build_index() -> None:
             f'<span class="name">{esc(m["meslek"])}</span>'
             f'<span class="go">Kartları aç →</span></a>'
         )
-    items = "\n".join(links) if links else "    <p class=\"empty\">Henüz meslek yok.</p>"
+    items = "\n".join(links) if links else '    <p class="empty">Henüz meslek yok.</p>'
 
     index_html = f"""<!doctype html>
 <html lang="tr">
@@ -430,10 +600,11 @@ def build_all(slug: str) -> None:
         sys.exit(1)
     data = json.loads(json_path.read_text(encoding="utf-8"))
     out = base / "kartlar.html"
+    pages = expand_bolumler(data.get("bolumler", []))
     build_html(data, out)
     update_registry(slug, data)
     build_index()
-    print(f"  ✓ {out.relative_to(ROOT)}")
+    print(f"  ✓ {out.relative_to(ROOT)} ({len(pages)} kart)")
     print(f"  ✓ program/index.html")
 
 
