@@ -1,0 +1,29 @@
+{
+  "meslek": "Meslek Adı",
+  "slug": "meslek-slug",
+  "bolumNo": 1,
+  "konuk": "",
+  "format": "Karşılıklı sohbet — video podcast",
+  "hedefSure": "10–15 dakika",
+  "videoBaslik": "Ana Başlık | Paydos #1",
+  "yedekBasliklar": [
+    "Yedek başlık 1 | Paydos #1",
+    "Yedek başlık 2 | Paydos #1"
+  ],
+  "akis": "Tanıtım → Isınma → Para → Sıcak Tartışmalar → Şimşek Turu → Kapanış",
+  "bolumler": [
+    {
+      "id": "01",
+      "dosya": "01-tanitim",
+      "baslik": "Tanıtım — Sen kimsin?",
+      "sure": "≈ 1–2 dk",
+      "ipucu": "Ezbere özgeçmiş okutma. Konuk konuşurken araya küçük bir soru at.",
+      "sorular": [
+        "Örnek soru 1?",
+        "Örnek soru 2?"
+      ],
+      "tip": "rapid"
+    }
+  ],
+  "imzaSorusu": "Paydos ettiğinde, işi gerçekten kafandan atabiliyor musun?"
+}

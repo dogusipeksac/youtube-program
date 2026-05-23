@@ -1,0 +1,97 @@
+{
+  "meslek": "Bilgisayar Mühendisliği / Yazılım",
+  "slug": "bilgisayar-muhendisligi",
+  "bolumNo": 1,
+  "konuk": "Yakın arkadaş (yazılımcı)",
+  "format": "Karşılıklı sohbet — video podcast",
+  "hedefSure": "10–15 dakika",
+  "videoBaslik": "Yazılımcılar Gerçekte Ne Kadar Kazanıyor? | Paydos #1",
+  "yedekBasliklar": [
+    "Yapay Zeka Yazılımcıları İşsiz mi Bırakacak? | Paydos #1",
+    "Bir Yazılımcının İtirafları | Paydos #1",
+    "Yazılımcı Olmak Hâlâ Mantıklı mı? (2026) | Paydos #1"
+  ],
+  "akis": "Tanıtım → Isınma → Para → Sıcak Tartışmalar → Şimşek Turu → Kapanış",
+  "imzaSorusu": "Paydos ettiğinde, işi gerçekten kafandan atabiliyor musun?",
+  "bolumler": [
+    {
+      "id": "01",
+      "dosya": "01-tanitim",
+      "baslik": "Tanıtım — Sen kimsin?",
+      "sure": "≈ 1–2 dk",
+      "ipucu": "Ezbere özgeçmiş okutma. Konuk konuşurken araya küçük bir soru at, tanıtım anında sohbete dönsün.",
+      "ekIpucu": "Konuk “X yıldır yazılımcıyım” derse şunu sor: “X yıl önceki sen bugünkü seni görse şaşırır mıydı?”",
+      "sorular": [
+        "Hadi baştan başlayalım: adın, soyadın, nerelisin? Kendini bize tanıt.",
+        "Kaç yıldır bu işin içindesin? Tam olarak ne iş yapıyorsun — pozisyonun, çalıştığın alan ne?",
+        "Şu an hangi şehirde ve nasıl çalışıyorsun — ofis mi, uzaktan mı, hibrit mi?"
+      ]
+    },
+    {
+      "id": "02",
+      "dosya": "02-isinma",
+      "baslik": "Isınma — Buz kıralım",
+      "sure": "≈ 2 dk",
+      "ipucu": "Hafif ve eğlenceli tut. Amaç izleyicinin konuğu sevmesi, henüz derine inme.",
+      "sorular": [
+        "Yazılımcı olduğunu öğrenen herkes seni ücretsiz teknik destek elemanı sanıyor mu? “Şu telefonuma / wifi’ye bir baksana” istekleri hayatının neresinde?",
+        "“Ne iş yapıyorsun” deyince ne cevap veriyorsun — karşı taraftan “aa benim de bilgisayar bozuk” ya da “Instagram’ı sen mi yapıyorsun” geliyor mu?",
+        "Yazılımcı denince akla gelen klişe: karanlık oda, kapüşon, kola... Ne kadarı gerçek?"
+      ]
+    },
+    {
+      "id": "03",
+      "dosya": "03-para",
+      "baslik": "İşin aslı — Para konusu",
+      "sure": "≈ 4–5 dk",
+      "ipucu": "Bölümün en güçlü yeri ve videonun başlığı burası. Rakam konuşmaktan çekinme — net rakam = izleyici memnuniyeti.",
+      "ekIpucu": "Konuk rakam vermekte tereddüt ederse aralık iste: “Kesin sayı değil, bir bant söyle yeter.”",
+      "sorular": [
+        "Sen işe ilk başladığında ne kadar kazanıyordun? Bugün yeni başlayan biri Türkiye’de ne kazanıyor, deneyimli biri ne kazanıyor?",
+        "Yurt dışına uzaktan çalışan birini yakından tanıyor musun? Onunla Türkiye’de aynı işi yapan biri arasındaki uçurum ne kadar?",
+        "“Yazılımcılık zengin eder” deniyor — bu gerçek mi, yoksa sosyal medya yalanı mı?",
+        "Şu an en çok kazandıran alan hangisi, en az kazandıran hangisi?"
+      ]
+    },
+    {
+      "id": "04",
+      "dosya": "04-tartisma",
+      "baslik": "Sektörün sıcak tartışmaları",
+      "sure": "≈ 4–5 dk",
+      "ipucu": "2026’nın en çok merak edilen başlıkları. İzleyicinin soru işaretlerini burada cevaplıyorsun.",
+      "sorular": [
+        "Yapay zeka kod yazıyor artık. Dürüst ol: 5 yıl sonra senin işin var mı? Junior’lar bu işe hiç başlayabilecek mi?",
+        "Yazılımcı olmak için üniversite şart mı, yoksa 4 yıl zaman kaybı mı? Bootcamp’ler işe yarıyor mu, para tuzağı mı?",
+        "30 yaşından sonra sıfırdan yazılıma başlanır mı, yoksa “tren kaçtı” mı?",
+        "“Evden, pijamayla, rahat rahat para kazanıyorlar” algısı — gerçeği ne?",
+        "Tükenmişlik (burnout) yazılımcılarda neden bu kadar konuşuluyor? Sen yaşadın mı?"
+      ]
+    },
+    {
+      "id": "05",
+      "dosya": "05-simsek-turu",
+      "baslik": "Şimşek turu — “Ya Da?” tadında",
+      "sure": "≈ 1 dk",
+      "tip": "rapid",
+      "ipucu": "Hızlı tempo, tek kelimelik cevaplar. Konuk düşünmeden ilk aklına geleni söylesin.",
+      "rapid": [
+        ["Tab", "boşluk", "kopyala-yapıştır"],
+        ["Karanlık mod", "aydınlık mod"],
+        ["Maaş", "huzur"],
+        ["Türkiye", "yurt dışı"],
+        ["“Çalışıyor, dokunma”", "“baştan doğrusunu yazalım”"]
+      ]
+    },
+    {
+      "id": "06",
+      "dosya": "06-kapanis",
+      "baslik": "Kapanış",
+      "sure": "≈ 1 dk",
+      "ipucu": "İmza sorusunu her bölümün sonunda sor — zamanla kanalın ritüeli ve “üçüncü kişi” bağı olur.",
+      "sorular": [
+        "Yazılımcı olmayı düşünen 18 yaşındaki birine tek cümlen ne olurdu?",
+        "Programın sabit imza sorusu: “Paydos ettiğinde, işi gerçekten kafandan atabiliyor musun?”"
+      ]
+    }
+  ]
+}

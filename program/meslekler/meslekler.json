@@ -1,0 +1,10 @@
+{
+  "meslekler": [
+    {
+      "slug": "bilgisayar-muhendisligi",
+      "meslek": "Bilgisayar Mühendisliği / Yazılım",
+      "bolumNo": 1,
+      "kartlar": "bilgisayar-muhendisligi/kartlar.html"
+    }
+  ]
+}

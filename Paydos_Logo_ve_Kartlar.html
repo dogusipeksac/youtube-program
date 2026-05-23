@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paydos — Logo & Soru Kartları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241c12;          /* warm near-black */
+    --paper:#f4e8d2;        /* warm cream */
+    --paper-2:#efe0c4;
+    --amber:#e08a2c;        /* end-of-day sun */
+    --terra:#b14a26;        /* deep terracotta */
+    --sage:#5c6b4b;         /* muted secondary */
+    --line:#cbb98f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:#1b150d;color:var(--ink);
+    font-family:'Schibsted Grotesk',sans-serif;-webkit-font-smoothing:antialiased;}
+
+  /* ---------- SUN MARK ---------- */
+  .sun{display:inline-block;position:relative;}
+  .sun svg{display:block;}
+
+  /* ---------- SCREEN SHOWCASE ---------- */
+  .stage{max-width:1080px;margin:0 auto;padding:64px 28px 40px;}
+  .hero{
+    background:radial-gradient(120% 140% at 50% 0%, #3a2c19 0%, #221a0f 70%);
+    border-radius:22px;padding:70px 40px 56px;text-align:center;
+    border:1px solid #4a3a22;position:relative;overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.05) 3px 4px);
+    pointer-events:none;}
+  .wordmark{display:flex;align-items:center;justify-content:center;gap:.04em;
+    font-family:'Fraunces',serif;font-weight:900;line-height:1;}
+  .wordmark .lt{font-size:clamp(58px,12vw,128px);letter-spacing:-.02em;}
+  .hero .wordmark .lt{color:var(--paper);}
+  .hero .wordmark .sun{margin:0 .015em;}
+  .tag{margin-top:22px;font-family:'Schibsted Grotesk';font-weight:500;
+    letter-spacing:.42em;text-transform:uppercase;font-size:13px;color:var(--amber);
+    padding-left:.42em;}
+  .sub-note{color:#9b8a6c;font-size:13.5px;margin-top:34px;letter-spacing:.02em;}
+
+  .variants{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:18px;}
+  .vcard{border-radius:16px;padding:34px 18px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;min-height:170px;
+    border:1px solid #4a3a22;}
+  .vcard.light{background:var(--paper);border-color:var(--line);}
+  .vcard.dark{background:#241a0d;}
+  .vcard.amber{background:var(--amber);}
+  .vlabel{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;}
+  .vcard.light .vlabel{color:#9a7f4a;}
+  .vcard.dark .vlabel{color:#8c764a;}
+  .vcard.amber .vlabel{color:#7a3f12;}
+  .mini{display:flex;align-items:center;gap:.05em;font-family:'Fraunces';font-weight:900;
+    font-size:34px;line-height:1;}
+  .mini.on-light{color:var(--ink);}
+  .mini.on-dark{color:var(--paper);}
+  .mini.on-amber{color:var(--ink);}
+
+  .print-hint{display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;margin:46px 0 14px;padding:18px 22px;border-radius:14px;
+    background:#241a0d;border:1px solid #4a3a22;}
+  .print-hint p{color:#c9b78f;font-size:13.5px;line-height:1.55;}
+  .print-hint b{color:var(--paper);}
+  .print-btn{font-family:'Schibsted Grotesk';font-weight:700;font-size:14px;
+    background:var(--amber);color:#241a0d;border:none;border-radius:999px;
+    padding:13px 26px;cursor:pointer;letter-spacing:.02em;white-space:nowrap;
+    transition:transform .12s ease,filter .12s ease;}
+  .print-btn:hover{transform:translateY(-1px);filter:brightness(1.06);}
+
+  .preview-label{color:#9b8a6c;font-size:12px;letter-spacing:.2em;
+    text-transform:uppercase;font-weight:600;margin:30px 0 12px;}
+
+  /* ---------- CARDS ---------- */
+  .deck{display:flex;flex-direction:column;align-items:center;gap:20px;}
+  .card{
+    width:210mm;height:148mm;background:var(--paper);color:var(--ink);
+    position:relative;overflow:hidden;padding:14mm 15mm 12mm;
+    display:flex;flex-direction:column;
+    border:1px solid var(--line);
+    box-shadow:0 18px 40px rgba(0,0,0,.45);
+  }
+  /* warm grain + horizon glow */
+  .card::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
+    background:linear-gradient(180deg,transparent,rgba(224,138,44,.10));
+    pointer-events:none;}
+  .card-num{position:absolute;right:9mm;top:2mm;font-family:'Fraunces';
+    font-weight:900;font-size:150px;line-height:1;color:rgba(177,74,38,.10);
+    pointer-events:none;user-select:none;}
+
+  .card-top{display:flex;align-items:center;justify-content:space-between;
+    padding-bottom:6mm;border-bottom:1.5px solid var(--line);position:relative;z-index:2;}
+  .lockup{display:flex;align-items:center;gap:.06em;
+    font-family:'Fraunces';font-weight:900;font-size:21px;color:var(--ink);}
+  .lockup .tagm{font-family:'Schibsted Grotesk';font-weight:600;font-size:9px;
+    letter-spacing:.26em;color:var(--terra);margin-left:10px;
+    border-left:1.5px solid var(--line);padding-left:10px;text-transform:uppercase;}
+  .time-pill{font-family:'Schibsted Grotesk';font-weight:700;font-size:12px;
+    color:#fff;background:var(--sage);border-radius:999px;padding:6px 14px;
+    letter-spacing:.03em;}
+
+  .seg-name{font-family:'Fraunces';font-weight:600;font-size:30px;
+    margin:7mm 0 5mm;color:var(--terra);position:relative;z-index:2;letter-spacing:-.01em;}
+  .seg-name .seg-i{color:var(--ink);font-weight:900;margin-right:.35em;}
+
+  .q-list{position:relative;z-index:2;display:flex;flex-direction:column;gap:3.4mm;}
+  .q{display:flex;gap:11px;align-items:flex-start;}
+  .q .qn{flex:none;width:23px;height:23px;border-radius:50%;background:var(--amber);
+    color:#241a0d;font-family:'Fraunces';font-weight:900;font-size:13px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;}
+  .q .qt{font-size:16.5px;line-height:1.4;font-weight:500;}
+
+  .rapid{position:relative;z-index:2;font-size:18px;line-height:1.95;font-weight:600;}
+  .rapid .vs{color:var(--terra);font-weight:700;margin:0 .35em;}
+
+  .tip{margin-top:auto;position:relative;z-index:2;font-size:12.5px;
+    line-height:1.45;color:#6b5c3c;font-style:italic;
+    border-top:1.5px dashed var(--line);padding-top:4mm;}
+  .tip b{font-style:normal;color:var(--terra);font-weight:700;}
+
+  /* ---------- PRINT ---------- */
+  @media print{
+    @page{size:A4 portrait;margin:0;}
+    html,body{background:#fff;}
+    .stage,.no-print{display:none !important;}
+    .deck{display:block;gap:0;}
+    .card{width:210mm;height:148.5mm;box-shadow:none;border:none;
+      page-break-inside:avoid;}
+    .card:nth-child(even){border-top:1px dashed #d8c79d;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ====================== SCREEN SHOWCASE ====================== -->
+<div class="stage no-print">
+
+  <div class="hero">
+    <div class="wordmark">
+      <span class="lt">PAYD</span>
+      <span class="sun" aria-label="O">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <defs><clipPath id="hz"><rect x="0" y="0" width="100" height="68"/></clipPath></defs>
+          <g clip-path="url(#hz)">
+            <circle cx="50" cy="58" r="27" fill="#e08a2c"/>
+            <g stroke="#e08a2c" stroke-width="7" stroke-linecap="round">
+              <line x1="50" y1="2" x2="50" y2="16"/>
+              <line x1="14" y1="14" x2="23" y2="23"/>
+              <line x1="86" y1="14" x2="77" y2="23"/>
+              <line x1="2" y1="50" x2="14" y2="50"/>
+              <line x1="98" y1="50" x2="86" y2="50"/>
+            </g>
+          </g>
+          <line x1="6" y1="68" x2="94" y2="68" stroke="#e08a2c" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="lt">S</span>
+    </div>
+    <div class="tag">Meslekler · Sohbet · Podcast</div>
+    <div class="sub-note">Logonun özü: gün batan güneş — yani &ldquo;paydos&rdquo;, mesainin bittiği o an.</div>
+  </div>
+
+  <div class="variants">
+    <div class="vcard light">
+      <div class="mini on-light">PAYD<span class="sun"><svg width="34" height="34" viewBox="0 0 100 100"><defs><clipPath id="h2"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#h2)"><circle cx="50" cy="58" r="27" fill="#b14a26"/><g stroke="#b14a26" stroke-width="7" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#b14a26" stroke-width="7" stroke-linecap="round"/></svg></span>S</div>
+      <div class="vlabel">Açık zemin</div>
+    </div>
+    <div class="vcard dark">
+      <div class="mini on-dark">PAYD<span class="sun"><svg width="34" height="34" viewBox="0 0 100 100"><defs><clipPath id="h3"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#h3)"><circle cx="50" cy="58" r="27" fill="#e08a2c"/><g stroke="#e08a2c" stroke-width="7" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#e08a2c" stroke-width="7" stroke-linecap="round"/></svg></span>S</div>
+      <div class="vlabel">Koyu zemin</div>
+    </div>
+    <div class="vcard amber">
+      <div class="mini on-amber">PAYD<span class="sun"><svg width="34" height="34" viewBox="0 0 100 100"><defs><clipPath id="h4"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#h4)"><circle cx="50" cy="58" r="27" fill="#241c12"/><g stroke="#241c12" stroke-width="7" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#241c12" stroke-width="7" stroke-linecap="round"/></svg></span>S</div>
+      <div class="vlabel">Vurgu zemin</div>
+    </div>
+  </div>
+
+  <div class="print-hint">
+    <p><b>Soru kartları aşağıda.</b> Yazdır dediğinde her A4 sayfaya 2 kart (A5 boyut) gelir — kesip elinde tutabilir, kayıt sırasında oradan okursun. En iyi sonuç için yazıcı ayarından kenar boşluğunu &ldquo;Yok&rdquo; ve arka plan grafiklerini açık seç.</p>
+    <button class="print-btn" onclick="window.print()">Kartları Yazdır / PDF</button>
+  </div>
+  <div class="preview-label">6 Soru Kartı — Önizleme</div>
+</div>
+
+<!-- ====================== CARDS ====================== -->
+<div class="deck">
+
+  <!-- CARD 1 -->
+  <div class="card">
+    <div class="card-num">01</div>
+    <div class="card-top">
+      <div class="lockup">PAYD<span class="sun"><svg width="20" height="20" viewBox="0 0 100 100"><defs><clipPath id="c1"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#c1)"><circle cx="50" cy="58" r="27" fill="#b14a26"/><g stroke="#b14a26" stroke-width="8" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#b14a26" stroke-width="8" stroke-linecap="round"/></svg></span>S<span class="tagm">Bölüm 1</span></div>
+      <div class="time-pill">≈ 1–2 dk</div>
+    </div>
+    <div class="seg-name"><span class="seg-i">01</span>Tanıtım — Sen kimsin?</div>
+    <div class="q-list">
+      <div class="q"><span class="qn">1</span><span class="qt">Hadi baştan başlayalım: adın, soyadın, nerelisin? Kendini bize tanıt.</span></div>
+      <div class="q"><span class="qn">2</span><span class="qt">Kaç yıldır bu işin içindesin? Tam olarak ne iş yapıyorsun — pozisyonun, alanın ne?</span></div>
+      <div class="q"><span class="qn">3</span><span class="qt">Şu an hangi şehirde ve nasıl çalışıyorsun — ofis mi, uzaktan mı, hibrit mi?</span></div>
+    </div>
+    <div class="tip"><b>İpucu —</b> Ezbere özgeçmiş okutma. Araya gir: &ldquo;X yıl önceki sen bugünkü seni görse şaşırır mıydı?&rdquo;</div>
+  </div>
+
+  <!-- CARD 2 -->
+  <div class="card">
+    <div class="card-num">02</div>
+    <div class="card-top">
+      <div class="lockup">PAYD<span class="sun"><svg width="20" height="20" viewBox="0 0 100 100"><defs><clipPath id="c2"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#c2)"><circle cx="50" cy="58" r="27" fill="#b14a26"/><g stroke="#b14a26" stroke-width="8" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#b14a26" stroke-width="8" stroke-linecap="round"/></svg></span>S<span class="tagm">Bölüm 1</span></div>
+      <div class="time-pill">≈ 2 dk</div>
+    </div>
+    <div class="seg-name"><span class="seg-i">02</span>Isınma — Buz kıralım</div>
+    <div class="q-list">
+      <div class="q"><span class="qn">1</span><span class="qt">Şu an tarayıcında kaç sekme açık? Bu, yazılımcı olduğunu kanıtlar mı?</span></div>
+      <div class="q"><span class="qn">2</span><span class="qt">&ldquo;Ne iş yapıyorsun&rdquo; deyince ne diyorsun — karşıdan &ldquo;aa benim de bilgisayar bozuk&rdquo; geliyor mu?</span></div>
+      <div class="q"><span class="qn">3</span><span class="qt">Yazılımcı klişesi: karanlık oda, kapüşon, kola... Bunun ne kadarı gerçek?</span></div>
+    </div>
+    <div class="tip"><b>İpucu —</b> Hafif ve eğlenceli tut. Amaç henüz derine inmek değil, izleyicinin konuğu sevmesi.</div>
+  </div>
+
+  <!-- CARD 3 -->
+  <div class="card">
+    <div class="card-num">03</div>
+    <div class="card-top">
+      <div class="lockup">PAYD<span class="sun"><svg width="20" height="20" viewBox="0 0 100 100"><defs><clipPath id="c3"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#c3)"><circle cx="50" cy="58" r="27" fill="#b14a26"/><g stroke="#b14a26" stroke-width="8" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#b14a26" stroke-width="8" stroke-linecap="round"/></svg></span>S<span class="tagm">Bölüm 1</span></div>
+      <div class="time-pill">≈ 4–5 dk</div>
+    </div>
+    <div class="seg-name"><span class="seg-i">03</span>İşin Aslı — Para Konusu</div>
+    <div class="q-list">
+      <div class="q"><span class="qn">1</span><span class="qt">Yeni başlayan bir yazılımcı Türkiye'de ayda ne kazanıyor? Deneyimli biri ne kazanıyor?</span></div>
+      <div class="q"><span class="qn">2</span><span class="qt">Yurt dışına uzaktan çalışanla Türkiye'de çalışan arasındaki uçurum ne kadar?</span></div>
+      <div class="q"><span class="qn">3</span><span class="qt">&ldquo;Yazılımcılık zengin eder&rdquo; deniyor — gerçek mi, sosyal medya yalanı mı?</span></div>
+      <div class="q"><span class="qn">4</span><span class="qt">Şu an en çok kazandıran alan hangisi, en az kazandıran hangisi?</span></div>
+    </div>
+    <div class="tip"><b>İpucu —</b> Videonun başlığı burası; rakam konuşmaktan çekinme. Konuk tereddüt ederse net sayı değil bir bant iste.</div>
+  </div>
+
+  <!-- CARD 4 -->
+  <div class="card">
+    <div class="card-num">04</div>
+    <div class="card-top">
+      <div class="lockup">PAYD<span class="sun"><svg width="20" height="20" viewBox="0 0 100 100"><defs><clipPath id="c4"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#c4)"><circle cx="50" cy="58" r="27" fill="#b14a26"/><g stroke="#b14a26" stroke-width="8" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#b14a26" stroke-width="8" stroke-linecap="round"/></svg></span>S<span class="tagm">Bölüm 1</span></div>
+      <div class="time-pill">≈ 4–5 dk</div>
+    </div>
+    <div class="seg-name"><span class="seg-i">04</span>Sektörün Sıcak Tartışmaları</div>
+    <div class="q-list">
+      <div class="q"><span class="qn">1</span><span class="qt">Yapay zeka kod yazıyor artık. Dürüst ol: 5 yıl sonra senin işin var mı? Junior'lar başlayabilecek mi?</span></div>
+      <div class="q"><span class="qn">2</span><span class="qt">Üniversite şart mı, 4 yıl zaman kaybı mı? Bootcamp işe yarıyor mu, para tuzağı mı?</span></div>
+      <div class="q"><span class="qn">3</span><span class="qt">30 yaşından sonra sıfırdan yazılıma başlanır mı, yoksa &ldquo;tren kaçtı&rdquo; mı?</span></div>
+      <div class="q"><span class="qn">4</span><span class="qt">&ldquo;Evden, pijamayla rahat rahat para kazanıyorlar&rdquo; algısı — gerçeği ne?</span></div>
+      <div class="q"><span class="qn">5</span><span class="qt">Tükenmişlik neden bu kadar konuşuluyor? Sen yaşadın mı?</span></div>
+    </div>
+    <div class="tip"><b>İpucu —</b> 2026'nın en çok merak edilen başlıkları; izleyicinin soru işaretlerini burada cevaplıyorsun.</div>
+  </div>
+
+  <!-- CARD 5 -->
+  <div class="card">
+    <div class="card-num">05</div>
+    <div class="card-top">
+      <div class="lockup">PAYD<span class="sun"><svg width="20" height="20" viewBox="0 0 100 100"><defs><clipPath id="c5"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#c5)"><circle cx="50" cy="58" r="27" fill="#b14a26"/><g stroke="#b14a26" stroke-width="8" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#b14a26" stroke-width="8" stroke-linecap="round"/></svg></span>S<span class="tagm">Bölüm 1</span></div>
+      <div class="time-pill">≈ 1 dk</div>
+    </div>
+    <div class="seg-name"><span class="seg-i">05</span>Şimşek Turu — &ldquo;Ya Da?&rdquo;</div>
+    <div class="rapid">
+      Tab mı,<span class="vs">ya da</span>boşluk mu?<br>
+      Karanlık mod mu,<span class="vs">ya da</span>aydınlık mod mu?<br>
+      Maaş mı,<span class="vs">ya da</span>huzur mu?<br>
+      Türkiye mi,<span class="vs">ya da</span>yurt dışı mı?<br>
+      &ldquo;Çalışıyor, dokunma&rdquo; mı,<span class="vs">ya da</span>&ldquo;baştan yazalım&rdquo; mı?
+    </div>
+    <div class="tip"><b>İpucu —</b> Hızlı tempo, tek kelimelik cevaplar. Konuk düşünmeden ilk aklına geleni söylesin.</div>
+  </div>
+
+  <!-- CARD 6 -->
+  <div class="card">
+    <div class="card-num">06</div>
+    <div class="card-top">
+      <div class="lockup">PAYD<span class="sun"><svg width="20" height="20" viewBox="0 0 100 100"><defs><clipPath id="c6"><rect width="100" height="68"/></clipPath></defs><g clip-path="url(#c6)"><circle cx="50" cy="58" r="27" fill="#b14a26"/><g stroke="#b14a26" stroke-width="8" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="16"/><line x1="14" y1="14" x2="23" y2="23"/><line x1="86" y1="14" x2="77" y2="23"/><line x1="2" y1="50" x2="14" y2="50"/><line x1="98" y1="50" x2="86" y2="50"/></g></g><line x1="6" y1="68" x2="94" y2="68" stroke="#b14a26" stroke-width="8" stroke-linecap="round"/></svg></span>S<span class="tagm">Bölüm 1</span></div>
+      <div class="time-pill">≈ 1 dk</div>
+    </div>
+    <div class="seg-name"><span class="seg-i">06</span>Kapanış</div>
+    <div class="q-list">
+      <div class="q"><span class="qn">1</span><span class="qt">Yazılımcı olmayı düşünen 18 yaşındaki birine tek cümlen ne olurdu?</span></div>
+      <div class="q"><span class="qn">2</span><span class="qt"><b>İmza sorusu:</b> &ldquo;Paydos ettiğinde, işi gerçekten kafandan atabiliyor musun?&rdquo;</span></div>
+    </div>
+    <div class="tip"><b>İpucu —</b> İmza sorusunu her bölümün sonunda sor; zamanla kanalın ritüeli ve izleyiciyle bağ kuran an olur.</div>
+  </div>
+
+</div>
+</body>
+</html>
